@@ -1,0 +1,1947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PYQs Made Easy — MCQ Pipeline</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --navy: #0d1b2a;
+    --navy2: #14273d;
+    --navy3: #1a3050;
+    --gold: #c9a84c;
+    --gold2: #e8c76a;
+    --gold3: #f5e199;
+    --white: #f0ebe0;
+    --muted: #7a8fa6;
+    --green: #3ecf8e;
+    --red: #e05c5c;
+    --blue: #5b9cf6;
+    --border: rgba(201,168,76,0.2);
+    --border2: rgba(201,168,76,0.4);
+    --shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, var(--navy2) 0%, var(--navy3) 100%);
+    border-bottom: 1px solid var(--border2);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo { font-family: 'Cinzel', serif; font-size: 1.2rem; color: var(--gold2); letter-spacing: 1px; }
+  .logo span { color: var(--white); font-size: 0.75rem; display: block; font-family: 'DM Sans', sans-serif; font-weight: 300; letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; }
+
+  /* ── API KEY BAR ── */
+  .api-bar {
+    background: var(--navy2);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .api-bar label { font-size: 0.78rem; color: var(--gold); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; white-space: nowrap; }
+  .api-input {
+    flex: 1; min-width: 200px; max-width: 420px;
+    background: var(--navy3);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    padding: 8px 14px;
+    color: var(--white);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    outline: none;
+  }
+  .api-input:focus { border-color: var(--gold); }
+  .model-select {
+    background: var(--navy3);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    padding: 8px 14px;
+    color: var(--white);
+    font-size: 0.8rem;
+    outline: none;
+    cursor: pointer;
+  }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); margin-left: 4px; flex-shrink: 0; }
+  .status-dot.ok { background: var(--green); box-shadow: 0 0 6px var(--green); }
+
+  /* ── MAIN LAYOUT ── */
+  .main { display: flex; min-height: calc(100vh - 110px); }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 200px;
+    flex-shrink: 0;
+    background: var(--navy2);
+    border-right: 1px solid var(--border);
+    padding: 24px 0;
+    position: sticky;
+    top: 110px;
+    height: calc(100vh - 110px);
+    overflow-y: auto;
+  }
+  .sidebar-title { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 2px; padding: 0 20px 12px; }
+  .stage-btn {
+    width: 100%;
+    padding: 12px 20px;
+    background: none;
+    border: none;
+    border-left: 3px solid transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .stage-btn:hover { color: var(--white); background: rgba(255,255,255,0.04); }
+  .stage-btn.active { color: var(--gold2); border-left-color: var(--gold); background: rgba(201,168,76,0.08); }
+  .stage-btn .snum {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--navy3);
+    border: 1px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.68rem; font-weight: 600; flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .stage-btn.active .snum { background: var(--gold); border-color: var(--gold); color: var(--navy); }
+  .stage-btn.done .snum { background: var(--green); border-color: var(--green); color: var(--navy); }
+  .stage-btn.done { color: var(--green); border-left-color: var(--green); }
+
+  /* ── CONTENT ── */
+  .content { flex: 1; padding: 32px; overflow-y: auto; }
+  .stage-panel { display: none; }
+  .stage-panel.active { display: block; }
+
+  .stage-header { margin-bottom: 28px; }
+  .stage-header h2 { font-family: 'Cinzel', serif; font-size: 1.4rem; color: var(--gold2); }
+  .stage-header p { font-size: 0.85rem; color: var(--muted); margin-top: 6px; line-height: 1.6; }
+
+
+  /* ── METHOD CARDS ── */
+  .method-card {
+    background: var(--navy2);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .method-card:hover { border-color: var(--gold); background: rgba(201,168,76,0.06); }
+  .method-card.active { border-color: var(--gold); background: rgba(201,168,76,0.1); }
+  .method-card.active .val, .method-card.active div { color: var(--gold2) !important; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--navy2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .card-title { font-size: 0.75rem; color: var(--gold); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+
+  /* ── UPLOAD ZONE ── */
+  .upload-zone {
+    border: 2px dashed var(--border2);
+    border-radius: 10px;
+    padding: 32px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .upload-zone:hover, .upload-zone.dragover { border-color: var(--gold); background: rgba(201,168,76,0.05); }
+  .upload-zone input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .upload-icon { font-size: 2rem; margin-bottom: 8px; }
+  .upload-zone p { color: var(--muted); font-size: 0.85rem; }
+  .upload-zone .file-name { color: var(--gold2); font-weight: 600; font-size: 0.9rem; margin-top: 8px; }
+
+  /* ── FORM ELEMENTS ── */
+  .form-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; align-items: flex-end; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group label { font-size: 0.75rem; color: var(--gold); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  select, input[type=number] {
+    background: var(--navy3);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    padding: 9px 14px;
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    outline: none;
+    cursor: pointer;
+  }
+  select:focus, input[type=number]:focus { border-color: var(--gold); }
+
+  /* ── BUTTONS ── */
+  .btn {
+    padding: 11px 24px;
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold2) 100%);
+    color: var(--navy);
+  }
+  .btn-gold:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(201,168,76,0.4); }
+  .btn-gold:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border2);
+    color: var(--muted);
+  }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+  .btn-green { background: var(--green); color: var(--navy); }
+  .btn-green:hover { opacity: 0.9; }
+  .btn-blue { background: var(--blue); color: var(--navy); }
+  .btn-red { background: transparent; border: 1px solid var(--red); color: var(--red); }
+
+  /* ── TEXTAREA / OUTPUT ── */
+  .output-area {
+    background: var(--navy3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    line-height: 1.7;
+    color: var(--white);
+    white-space: pre-wrap;
+    max-height: 480px;
+    overflow-y: auto;
+    word-break: break-word;
+  }
+  textarea.output-area {
+    resize: vertical;
+    min-height: 200px;
+    width: 100%;
+    outline: none;
+  }
+  textarea.output-area:focus { border-color: var(--gold); }
+
+  /* ── PROGRESS / SPINNER ── */
+  .progress-bar {
+    height: 4px;
+    background: var(--navy3);
+    border-radius: 2px;
+    overflow: hidden;
+    margin: 16px 0;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold2));
+    border-radius: 2px;
+    transition: width 0.4s;
+  }
+  .spinner {
+    display: inline-block;
+    width: 16px; height: 16px;
+    border: 2px solid rgba(201,168,76,0.3);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── ALERT ── */
+  .alert {
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 0.83rem;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    line-height: 1.5;
+  }
+  .alert-info { background: rgba(91,156,246,0.12); border: 1px solid rgba(91,156,246,0.3); color: #a8c8ff; }
+  .alert-warn { background: rgba(201,168,76,0.1); border: 1px solid var(--border2); color: var(--gold3); }
+  .alert-success { background: rgba(62,207,142,0.1); border: 1px solid rgba(62,207,142,0.3); color: #8de8c0; }
+  .alert-error { background: rgba(224,92,92,0.1); border: 1px solid rgba(224,92,92,0.3); color: #f5aaaa; }
+
+  /* ── ANSWER KEY TABLE ── */
+  .answer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 8px;
+    max-height: 360px;
+    overflow-y: auto;
+  }
+  .answer-cell {
+    background: var(--navy3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px;
+    text-align: center;
+  }
+  .answer-cell .qnum { font-size: 0.65rem; color: var(--muted); }
+  .answer-cell select {
+    width: 100%;
+    padding: 4px;
+    font-size: 0.8rem;
+    background: var(--navy2);
+    margin-top: 4px;
+  }
+
+  /* ── SUBJECT TAG CHIPS ── */
+  .tag-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin: 3px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tag-chip.selected { background: var(--gold); color: var(--navy); }
+  .tag-chip:not(.selected) { background: var(--navy3); border: 1px solid var(--border2); color: var(--muted); }
+  .tag-chip:not(.selected):hover { border-color: var(--gold); color: var(--gold); }
+
+  /* ── JSON PREVIEW ── */
+  .json-stats {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .stat-box {
+    background: var(--navy3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 20px;
+    text-align: center;
+    flex: 1; min-width: 100px;
+  }
+  .stat-box .val { font-size: 1.6rem; font-weight: 700; color: var(--gold2); font-family: 'Cinzel', serif; }
+  .stat-box .lbl { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+
+  /* ── TABS ── */
+  .tab-row { display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 0; }
+  .tab-btn {
+    padding: 8px 16px;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    cursor: pointer;
+    margin-bottom: -1px;
+    transition: all 0.2s;
+  }
+  .tab-btn.active { color: var(--gold2); border-bottom-color: var(--gold); }
+
+  /* ── COPY BTN ── */
+  .copy-flash { animation: flash 0.5s; }
+  @keyframes flash { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+  /* ── SUBJECT QUESTION LIST ── */
+  .q-tag-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .q-tag-row .qid { font-size: 0.75rem; color: var(--muted); min-width: 30px; }
+  .q-tag-row .qtext { flex: 1; font-size: 0.82rem; color: var(--white); min-width: 150px; }
+  .q-tag-row select { padding: 5px 8px; font-size: 0.78rem; min-width: 160px; }
+
+  /* ── SET SELECTOR ── */
+  .set-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .set-pill {
+    padding: 7px 18px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--border2);
+    color: var(--muted);
+    background: var(--navy3);
+    transition: all 0.2s;
+  }
+  .set-pill.active { background: var(--gold); color: var(--navy); border-color: var(--gold); }
+
+  /* ── LOADING OVERLAY ── */
+  .loading-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(13,27,42,0.85);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 20px;
+    backdrop-filter: blur(4px);
+  }
+  .loading-overlay.show { display: flex; }
+  .loading-overlay .big-spinner {
+    width: 56px; height: 56px;
+    border: 4px solid rgba(201,168,76,0.2);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+  }
+  .loading-overlay p { color: var(--gold2); font-size: 1rem; font-weight: 500; }
+  .loading-overlay small { color: var(--muted); font-size: 0.8rem; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--navy); }
+  ::-webkit-scrollbar-thumb { background: var(--navy3); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+
+  /* responsive */
+  @media(max-width:700px){
+    .sidebar{display:none}
+    .content{padding:20px}
+    header{padding:12px 16px}
+    .api-bar{padding:10px 16px}
+  }
+</style>
+</head>
+<body>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="big-spinner"></div>
+  <p id="loadingMsg">Generating questions…</p>
+  <small id="loadingSub">This may take 1–3 minutes for large PDFs</small>
+</div>
+
+<!-- Header -->
+<header>
+  <div class="logo">PYQs Made Easy
+    <span>MCQ Generation Pipeline</span>
+  </div>
+  <div style="font-size:0.75rem;color:var(--muted);">5-Stage Workflow</div>
+</header>
+
+<!-- API Key Bar -->
+<div class="api-bar">
+  <label>🔑 Gemini API Key</label>
+  <input type="password" class="api-input" id="apiKey" placeholder="AIza…" oninput="checkApiKey()">
+  <div class="status-dot" id="apiDot" title="Enter key to enable"></div>
+  <select class="model-select" id="modelSelect" onchange="onModelSelectChange(this)">
+    <option value="gemini-2.5-pro-preview-06-05" selected>gemini-2.5-pro-preview (Best 🌟)</option>
+    <option value="gemini-2.5-flash-preview-05-20">gemini-2.5-flash-preview (Fast+Smart ⚡)</option>
+    <option value="gemini-2.0-flash">gemini-2.0-flash (Stable ✓)</option>
+    <option value="gemini-2.0-flash-lite">gemini-2.0-flash-lite (Fastest)</option>
+    <option value="gemini-1.5-pro">gemini-1.5-pro (Reliable)</option>
+    <option value="gemini-1.5-flash">gemini-1.5-flash (Balanced)</option>
+    <option value="__custom__">✏️ Custom model…</option>
+  </select>
+  <input type="text" id="customModelInput" class="api-input" placeholder="e.g. gemini-2.5-pro-preview-…" style="display:none;max-width:260px;font-size:0.78rem;" oninput="onCustomModelInput(this)">
+  <span style="font-size:0.75rem;color:var(--muted);margin-left:8px;" id="apiStatus">Enter key to begin</span>
+</div>
+
+<div class="main">
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-title">Stages</div>
+    <button class="stage-btn active" onclick="gotoStage(1)" id="sbtn1">
+      <span class="snum">1</span> Extract MCQs
+    </button>
+    <button class="stage-btn" onclick="gotoStage(2)" id="sbtn2">
+      <span class="snum">2</span> Answer Key
+    </button>
+    <button class="stage-btn" onclick="gotoStage(3)" id="sbtn3">
+      <span class="snum">3</span> To JSON
+    </button>
+    <button class="stage-btn" onclick="gotoStage(4)" id="sbtn4">
+      <span class="snum">4</span> Subject Tags
+    </button>
+    <button class="stage-btn" onclick="gotoStage(5)" id="sbtn5">
+      <span class="snum">5</span> Export
+    </button>
+    <div style="padding:20px;margin-top:auto;">
+      <div style="font-size:0.7rem;color:var(--muted);line-height:1.6;">
+        ⚡ All processing via<br>Gemini API only.<br>Nothing stored.
+      </div>
+    </div>
+  </nav>
+
+  <!-- Content -->
+  <div class="content">
+
+    <!-- ════════ STAGE 1: EXTRACT ════════ -->
+    <div class="stage-panel active" id="stage1">
+      <div class="stage-header">
+        <h2>Stage 1 — Extract Bilingual MCQs</h2>
+        <p>Upload your scanned question paper PDF. Gemini will extract all questions in bilingual English/Kannada format using your full prompt.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📄 Question Paper PDF</div>
+        <div class="upload-zone" id="pdfZone" ondragover="dragOver(event,'pdfZone')" ondragleave="dragLeave('pdfZone')" ondrop="dropFile(event,'pdfFile','pdfZone','pdfName')">
+          <input type="file" id="pdfFile" accept=".pdf" onchange="fileSelected('pdfFile','pdfName')">
+          <div class="upload-icon">📑</div>
+          <p>Drag & drop or click to upload<br><strong style="color:var(--gold)">Question Paper PDF</strong></p>
+          <div class="file-name" id="pdfName"></div>
+        </div>
+        <div id="pdfReadProgress" style="display:none;margin-top:10px;">
+          <div class="progress-bar"><div class="progress-fill" id="pdfReadFill" style="width:0%"></div></div>
+          <span style="font-size:0.78rem;color:var(--muted);" id="pdfReadText">Reading file…</span>
+        </div>
+        <div id="pdfFileInfo" style="display:none;margin-top:8px;font-size:0.76rem;color:var(--muted);"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⚙️ Generation Settings</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Total Questions</label>
+            <select id="totalQs">
+              <option value="25">25 Questions</option>
+              <option value="50">50 Questions</option>
+              <option value="75">75 Questions</option>
+              <option value="100" selected>100 Questions</option>
+              <option value="150">150 Questions</option>
+              <option value="200">200 Questions</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Generate Set</label>
+            <div class="set-pills">
+              <div class="set-pill active" onclick="selectSet(this,'all')">All at Once</div>
+              <div class="set-pill" onclick="selectSet(this,'1')">Set 1 (1–25)</div>
+              <div class="set-pill" onclick="selectSet(this,'2')">Set 2 (26–50)</div>
+              <div class="set-pill" onclick="selectSet(this,'3')">Set 3 (51–75)</div>
+              <div class="set-pill" onclick="selectSet(this,'4')">Set 4 (76–100)</div>
+            </div>
+          </div>
+        </div>
+        <div class="form-row" style="margin-top:8px;">
+          <div class="form-group">
+            <label>Mnemonic PDF (optional)</label>
+            <div style="position:relative;display:inline-block;">
+              <input type="file" id="mnemonicFile" accept=".pdf" style="font-size:0.8rem;color:var(--white);background:var(--navy3);border:1px solid var(--border2);border-radius:6px;padding:6px 10px;" onchange="fileSelected('mnemonicFile','mnemonicName')">
+            </div>
+            <span id="mnemonicName" style="font-size:0.75rem;color:var(--gold2);margin-top:4px;"></span>
+            <div id="mnemonicReadProgress" style="display:none;margin-top:6px;">
+              <div class="progress-bar" style="margin:4px 0;"><div class="progress-fill" id="mnemonicReadFill" style="width:0%"></div></div>
+              <span style="font-size:0.72rem;color:var(--muted);" id="mnemonicReadText">Reading file…</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="stage1Alert"></div>
+
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <button class="btn btn-gold" onclick="generateMCQ()" id="generateBtn">
+          <span>✨ Generate MCQs</span>
+        </button>
+        <button class="btn btn-outline" onclick="clearStage1()">🗑 Clear</button>
+      </div>
+
+      <div id="stage1Progress" style="display:none;">
+        <div class="progress-bar"><div class="progress-fill" id="stage1Fill" style="width:0%"></div></div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-top:4px;" id="stage1ProgText">Sending to Gemini…</div>
+      </div>
+
+      <div id="stage1Output" style="display:none;margin-top:20px;">
+        <div class="card">
+          <div class="card-title" style="justify-content:space-between;">
+            📝 Extracted Text
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-outline" style="padding:5px 12px;font-size:0.75rem;" onclick="copyText('extractedText')">📋 Copy</button>
+              <button class="btn btn-gold" style="padding:5px 12px;font-size:0.75rem;" onclick="gotoStage(2)">Next → Answer Key</button>
+            </div>
+          </div>
+          <textarea class="output-area" id="extractedText" rows="20" placeholder="Extracted bilingual MCQs will appear here…"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════ STAGE 2: ANSWER KEY ════════ -->
+    <div class="stage-panel" id="stage2">
+      <div class="stage-header">
+        <h2>Stage 2 — Answer Key Verification</h2>
+        <p>Upload your answer key PDF or photo(s), type manually, or paste text. Gemini extracts and cross-checks all answers.</p>
+      </div>
+
+      <!-- METHOD CARDS -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;">
+        <div class="method-card active" id="mc_upload" onclick="switchAKTab('upload')">
+          <div style="font-size:1.5rem;margin-bottom:5px;">📸</div>
+          <div style="font-size:0.8rem;font-weight:600;color:var(--gold2);">Upload File</div>
+          <div style="font-size:0.68rem;color:var(--muted);margin-top:2px;">PDF or Image(s)</div>
+        </div>
+        <div class="method-card" id="mc_manual" onclick="switchAKTab('manual')">
+          <div style="font-size:1.5rem;margin-bottom:5px;">⌨️</div>
+          <div style="font-size:0.8rem;font-weight:600;color:var(--gold2);">Manual Grid</div>
+          <div style="font-size:0.68rem;color:var(--muted);margin-top:2px;">Type A/B/C/D</div>
+        </div>
+        <div class="method-card" id="mc_text" onclick="switchAKTab('text')">
+          <div style="font-size:1.5rem;margin-bottom:5px;">📝</div>
+          <div style="font-size:0.8rem;font-weight:600;color:var(--gold2);">Paste Text</div>
+          <div style="font-size:0.68rem;color:var(--muted);margin-top:2px;">Any format</div>
+        </div>
+      </div>
+
+      <!-- UPLOAD TAB -->
+      <div id="akUpload" class="card">
+        <div class="card-title">📸 Upload Answer Key</div>
+        <div class="alert alert-info" style="margin-bottom:14px;">
+          Supports <strong>PDF</strong> (multi-page) or <strong>JPG/PNG photo(s)</strong> — printed or handwritten keys both work.
+        </div>
+
+        <!-- PDF -->
+        <div style="margin-bottom:14px;">
+          <div style="font-size:0.73rem;color:var(--gold);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">📄 Option A — PDF File</div>
+          <div class="upload-zone" id="akPdfZone2">
+            <input type="file" id="akPdfInput" accept=".pdf" onchange="handleAKFile(this,'pdf')">
+            <div class="upload-icon">📄</div>
+            <p>Tap to upload <strong style="color:var(--gold)">Answer Key PDF</strong></p>
+            <div class="file-name" id="akPdfLabel"></div>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px;margin:12px 0;">
+          <div style="flex:1;height:1px;background:var(--border);"></div>
+          <span style="font-size:0.72rem;color:var(--muted);font-weight:600;">OR</span>
+          <div style="flex:1;height:1px;background:var(--border);"></div>
+        </div>
+
+        <!-- Images -->
+        <div>
+          <div style="font-size:0.73rem;color:var(--gold);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">🖼️ Option B — Image(s) — select multiple for multi-page</div>
+          <div class="upload-zone" id="akImgZone">
+            <input type="file" id="akImgInput" accept="image/jpeg,image/png,image/webp" multiple onchange="handleAKFile(this,'img')">
+            <div class="upload-icon">🖼️</div>
+            <p>Tap to upload <strong style="color:var(--gold)">answer key photo(s)</strong><br>
+            <span style="font-size:0.72rem;color:var(--muted)">Select multiple images for multi-page keys</span></p>
+            <div id="akImgPreviews" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px;"></div>
+          </div>
+        </div>
+
+        <div id="akFileStatus" class="alert alert-success" style="display:none;margin-top:10px;"></div>
+
+        <button class="btn btn-gold" style="margin-top:14px;width:100%;" onclick="extractAnswerKeyNew()">
+          🔍 Extract Answers via Gemini
+        </button>
+
+        <div id="akExtractedPreview" style="display:none;margin-top:16px;">
+          <div style="font-size:0.73rem;color:var(--gold);font-weight:600;margin-bottom:8px;">📋 Extracted Answers — review &amp; correct below</div>
+          <div class="answer-grid" id="answerGridUpload"></div>
+        </div>
+      </div>
+
+      <!-- MANUAL TAB -->
+      <div id="akManual" style="display:none;" class="card">
+        <div class="card-title">⌨️ Manual Answer Entry</div>
+        <div class="alert alert-info">Set total questions then select A/B/C/D for each.</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Total Questions</label>
+            <input type="number" id="akTotal" value="100" min="1" max="200" oninput="buildAnswerGrid()">
+          </div>
+          <button class="btn btn-outline" style="margin-bottom:0;" onclick="buildAnswerGrid()">Build Grid</button>
+        </div>
+        <div class="answer-grid" id="answerGrid"></div>
+      </div>
+
+      <!-- TEXT TAB -->
+      <div id="akText" style="display:none;" class="card">
+        <div class="card-title">📝 Paste Answer Key Text</div>
+        <div class="alert alert-info">
+          Any format — Gemini parses it.<br>
+          E.g: <code style="color:var(--gold2)">1-A 2-C 3-B</code> or <code style="color:var(--gold2)">1.A 2.C 3.B</code>
+        </div>
+        <textarea class="output-area" id="akTextInput" rows="10"
+          placeholder="Paste answer key in any format here…&#10;&#10;1-A, 2-C, 3-B, 4-D…&#10;or&#10;1. A&#10;2. C"></textarea>
+        <button class="btn btn-gold" style="margin-top:12px;" onclick="parseTextAK()">🔍 Parse via Gemini</button>
+        <div id="akTextParsed" style="display:none;margin-top:14px;">
+          <div style="font-size:0.73rem;color:var(--gold);font-weight:600;margin-bottom:8px;">Parsed Answers (editable)</div>
+          <div class="answer-grid" id="answerGridText"></div>
+        </div>
+      </div>
+
+      <!-- REVISED KEY -->
+      <div class="card" style="margin-top:14px;">
+        <div class="card-title">🔄 Revised / Corrected Key <span style="font-weight:400;color:var(--muted);font-size:0.7rem;margin-left:6px;">(Optional)</span></div>
+        <textarea class="output-area" id="revisedAK" rows="4"
+          placeholder="e.g: Q5 changed from A to C, Q12 changed from B to D…"></textarea>
+      </div>
+
+      <div id="stage2Alert"></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <button class="btn btn-gold" onclick="verifyAnswers()">✅ Verify &amp; Cross-Check Answers</button>
+        <button class="btn btn-outline" onclick="skipAK()">Skip (use extracted answers)</button>
+      </div>
+
+      <div id="stage2Output" style="display:none;margin-top:20px;">
+        <div class="card">
+          <div class="card-title" style="justify-content:space-between;">
+            🔍 Verification Report
+            <button class="btn btn-gold" style="padding:5px 12px;font-size:0.75rem;" onclick="gotoStage(3)">Next → Convert JSON</button>
+          </div>
+          <div id="verifyReport" class="output-area" style="max-height:360px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════ STAGE 3: TO JSON ════════ -->
+    <div class="stage-panel" id="stage3">
+      <div class="stage-header">
+        <h2>Stage 3 — Convert to JSON</h2>
+        <p>Convert the bilingual text into your quiz JSON format with all fields: question, options, answer, explanation, subject.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🗂 JSON Format Settings</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Paper / Exam Name</label>
+            <input type="text" id="examName" placeholder="e.g. KEA SDA 2024" style="background:var(--navy3);border:1px solid var(--border2);border-radius:6px;padding:9px 14px;color:var(--white);font-size:0.85rem;outline:none;min-width:220px;" onfocus="this.style.borderColor='var(--gold)'" onblur="this.style.borderColor='var(--border2)'">
+          </div>
+          <div class="form-group">
+            <label>Year</label>
+            <input type="number" id="examYear" placeholder="2024" min="2000" max="2030" value="2024" style="width:100px;">
+          </div>
+          <div class="form-group">
+            <label>Starting Q. Number</label>
+            <input type="number" id="startQNum" value="1" min="1" style="width:80px;">
+          </div>
+        </div>
+      </div>
+
+      <div id="stage3Alert"></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <button class="btn btn-gold" onclick="convertToJSON()">⚡ Convert to JSON</button>
+        <button class="btn btn-outline" onclick="gotoStage(2)">← Back</button>
+      </div>
+
+      <div id="stage3Output" style="display:none;margin-top:20px;">
+        <div class="json-stats">
+          <div class="stat-box"><div class="val" id="statTotal">0</div><div class="lbl">Questions</div></div>
+          <div class="stat-box"><div class="val" id="statTagged">0</div><div class="lbl">Tagged</div></div>
+          <div class="stat-box"><div class="val" id="statErrors">0</div><div class="lbl">Issues</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="justify-content:space-between;">
+            { } JSON Output
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-outline" style="padding:5px 12px;font-size:0.75rem;" onclick="copyText('jsonOutput')">📋 Copy JSON</button>
+              <button class="btn btn-gold" style="padding:5px 12px;font-size:0.75rem;" onclick="gotoStage(4)">Next → Tag Subjects</button>
+            </div>
+          </div>
+          <textarea class="output-area" id="jsonOutput" rows="20"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════ STAGE 4: SUBJECT TAGS ════════ -->
+    <div class="stage-panel" id="stage4">
+      <div class="stage-header">
+        <h2>Stage 4 — Subject Tagging</h2>
+        <p>Auto-tag each question with your 4-tier subject system. Review and adjust manually.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🏷 Your Subject Categories</div>
+        <div id="subjectChips" style="margin-bottom:16px;">
+          <!-- chips rendered by JS -->
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-gold" onclick="autoTagAll()">🤖 Auto-Tag All via Gemini</button>
+          <button class="btn btn-outline" onclick="manualTagMode()">✏️ Manual Review Mode</button>
+        </div>
+      </div>
+
+      <div id="stage4Alert"></div>
+
+      <div id="stage4Manual" style="display:none;">
+        <div class="card">
+          <div class="card-title">Question-by-Question Tagging</div>
+          <div id="qTagList" style="max-height:500px;overflow-y:auto;"></div>
+          <div style="margin-top:16px;display:flex;gap:10px;">
+            <button class="btn btn-green" onclick="applyManualTags()">✓ Apply Tags to JSON</button>
+            <button class="btn btn-gold" onclick="gotoStage(5)">Next → Export</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="stage4AutoOutput" style="display:none;">
+        <div class="card">
+          <div class="card-title" style="justify-content:space-between;">
+            ✅ Tags Applied
+            <button class="btn btn-gold" style="padding:5px 12px;font-size:0.75rem;" onclick="gotoStage(5)">Next → Export</button>
+          </div>
+          <div class="output-area" id="tagSummary" style="max-height:300px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════ STAGE 5: EXPORT ════════ -->
+    <div class="stage-panel" id="stage5">
+      <div class="stage-header">
+        <h2>Stage 5 — Export & Swap</h2>
+        <p>Copy the final JSON to paste into your paid HTML quiz file, or download it.</p>
+      </div>
+
+      <div class="json-stats" id="finalStats">
+        <div class="stat-box"><div class="val" id="finalTotal">0</div><div class="lbl">Questions</div></div>
+        <div class="stat-box"><div class="val" id="finalTagged">0</div><div class="lbl">Tagged</div></div>
+        <div class="stat-box"><div class="val" id="finalExam">—</div><div class="lbl">Exam</div></div>
+        <div class="stat-box"><div class="val" id="finalYear">—</div><div class="lbl">Year</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📦 Final JSON (Ready to Paste)</div>
+        <textarea class="output-area" id="finalJson" rows="18" readonly></textarea>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;">
+          <button class="btn btn-gold" onclick="copyFinalJSON()" id="copyFinalBtn">📋 Copy Questions Array</button>
+          <button class="btn btn-blue" onclick="copyAsQuizData()" id="copyQuizDataBtn">📋 Copy as quizData</button>
+          <button class="btn btn-green" onclick="downloadJSON()">⬇ Download .json</button>
+          <button class="btn btn-outline" onclick="downloadJS()">⬇ Download as quizData.js</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">💡 How to Swap into Your Paid File</div>
+        <div style="font-size:0.83rem;line-height:1.8;color:var(--white);">
+          <div style="margin-bottom:8px;">1. Open your paid HTML quiz file in a text editor</div>
+          <div style="margin-bottom:8px;">2. Find the <code style="background:var(--navy3);padding:2px 6px;border-radius:4px;color:var(--gold2);">const questions = [</code> array</div>
+          <div style="margin-bottom:8px;">3. Replace the entire array contents with the copied JSON</div>
+          <div style="margin-bottom:8px;">4. Save and test in browser — no Google SDK needed for preview!</div>
+          <div style="color:var(--gold);font-weight:600;margin-top:12px;">📌 Tip: Use the .js download to get it pre-wrapped as <code style="background:var(--navy3);padding:2px 6px;border-radius:4px;">const questions = [...]</code></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────
+let state = {
+  currentStage: 1,
+  pdfBase64: null,
+  pdfFile: null,
+  mnemonicBase64: null,
+  mnemonicFile: null,
+  akPdfBase64: null,
+  extractedText: '',
+  answersMap: {},
+  revisedAnswersMap: {},
+  questionsJSON: [],
+  selectedSet: 'all',
+  doneStages: new Set()
+};
+
+const SUBJECTS = [
+  'Indian Polity','Karnataka History','Karnataka GK',
+  'Ancient Indian History','Medieval Indian History','Modern Indian History',
+  'Indian Geography','World Geography','Karnataka Geography',
+  'Current Affairs','General Science','Biology',
+  'Physics','Chemistry','Environment & Ecology',
+  'Indian Economy','Karnataka Economy','Co-operative Movement',
+  'Constitution of India','International Relations',
+  'Science & Technology','Mental Ability','Quantitative Aptitude',
+  'English Language','General Knowledge',
+  'CA-Indian Polity','CA-Economy','CA-Science','CA-Geography'
+];
+
+// ─── API KEY ─────────────────────────────────────────────────
+function onModelSelectChange(sel) {
+  const custom = document.getElementById('customModelInput');
+  if (sel.value === '__custom__') {
+    custom.style.display = 'inline-block';
+    custom.focus();
+  } else {
+    custom.style.display = 'none';
+  }
+}
+function onCustomModelInput(inp) { /* live update */ }
+function getSelectedModel() {
+  const sel = document.getElementById('modelSelect');
+  if (sel.value === '__custom__') {
+    const v = document.getElementById('customModelInput').value.trim();
+    return v || 'gemini-2.0-flash';
+  }
+  return sel.value;
+}
+
+function checkApiKey() {
+  const key = document.getElementById('apiKey').value.trim();
+  const dot = document.getElementById('apiDot');
+  const status = document.getElementById('apiStatus');
+  if (key.startsWith('AIza') && key.length > 20) {
+    dot.className = 'status-dot ok';
+    status.textContent = '✓ Key looks valid';
+    status.style.color = 'var(--green)';
+  } else {
+    dot.className = 'status-dot';
+    status.textContent = key ? 'Invalid format' : 'Enter key to begin';
+    status.style.color = 'var(--muted)';
+  }
+}
+
+function getApiKey() {
+  const key = document.getElementById('apiKey').value.trim();
+  if (!key) { showAlert('stage1Alert','error','Please enter your Gemini API key at the top.'); return null; }
+  return key;
+}
+
+// ─── NAVIGATION ──────────────────────────────────────────────
+function gotoStage(n) {
+  document.querySelectorAll('.stage-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.stage-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('stage'+n).classList.add('active');
+  document.getElementById('sbtn'+n).classList.add('active');
+  state.currentStage = n;
+  if (n === 4) renderSubjectChips();
+  if (n === 5) renderFinalExport();
+}
+
+function markDone(n) {
+  state.doneStages.add(n);
+  const btn = document.getElementById('sbtn'+n);
+  btn.classList.add('done');
+}
+
+// ─── FILE HANDLING ────────────────────────────────────────────
+function dragOver(e, zoneId) { e.preventDefault(); document.getElementById(zoneId).classList.add('dragover'); }
+function dragLeave(zoneId) { document.getElementById(zoneId).classList.remove('dragover'); }
+function dropFile(e, inputId, zoneId, nameId) {
+  e.preventDefault();
+  dragLeave(zoneId);
+  const file = e.dataTransfer.files[0];
+  if (file) {
+    const input = document.getElementById(inputId);
+    const dt = new DataTransfer(); dt.items.add(file); input.files = dt.files;
+    fileSelected(inputId, nameId);
+  }
+}
+
+function formatBytes(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1048576) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/1048576).toFixed(1) + ' MB';
+}
+
+function fileSelected(inputId, nameId) {
+  const file = document.getElementById(inputId).files[0];
+  if (!file) return;
+
+  // Map inputId → progress element IDs
+  const progressMap = {
+    pdfFile:      { bar: 'pdfReadFill',      text: 'pdfReadText',      wrap: 'pdfReadProgress',      info: 'pdfFileInfo' },
+    mnemonicFile: { bar: 'mnemonicReadFill',  text: 'mnemonicReadText', wrap: 'mnemonicReadProgress', info: null },
+    akPdfFile:    { bar: null, text: null, wrap: null, info: null }
+  };
+  const p = progressMap[inputId] || {};
+
+  // Show file name immediately
+  const nameEl = document.getElementById(nameId);
+  if (nameEl) nameEl.textContent = file.name + ' (' + formatBytes(file.size) + ')';
+
+  // Size warning
+  const MAX_INLINE = 19 * 1024 * 1024; // 19 MB
+  if (inputId === 'pdfFile' && p.info) {
+    const infoEl = document.getElementById(p.info);
+    if (infoEl) {
+      infoEl.style.display = 'block';
+      if (file.size > MAX_INLINE) {
+        infoEl.innerHTML = '⚠️ Large file (' + formatBytes(file.size) + '). Will upload via Gemini Files API.';
+        infoEl.style.color = 'var(--gold)';
+      } else {
+        infoEl.innerHTML = '✓ ' + formatBytes(file.size) + ' — ready to send inline.';
+        infoEl.style.color = 'var(--green)';
+      }
+    }
+  }
+
+  // Show progress bar
+  if (p.wrap) {
+    const wrapEl = document.getElementById(p.wrap);
+    if (wrapEl) wrapEl.style.display = 'block';
+  }
+  if (p.bar) {
+    const barEl = document.getElementById(p.bar);
+    if (barEl) barEl.style.width = '0%';
+  }
+  if (p.text) {
+    const textEl = document.getElementById(p.text);
+    if (textEl) textEl.textContent = 'Reading file…';
+  }
+
+  const reader = new FileReader();
+
+  reader.onprogress = e => {
+    if (e.lengthComputable && p.bar) {
+      const pct = Math.round((e.loaded / e.total) * 100);
+      const barEl = document.getElementById(p.bar);
+      if (barEl) barEl.style.width = pct + '%';
+      const textEl = document.getElementById(p.text);
+      if (textEl) textEl.textContent = 'Reading… ' + pct + '%';
+    }
+  };
+
+  reader.onload = e => {
+    const b64 = e.target.result.split(',')[1];
+    if (inputId === 'pdfFile') { state.pdfBase64 = b64; state.pdfFile = file; }
+    else if (inputId === 'mnemonicFile') { state.mnemonicBase64 = b64; state.mnemonicFile = file; }
+    else if (inputId === 'akPdfFile') state.akPdfBase64 = b64;
+
+    if (p.bar) {
+      const barEl = document.getElementById(p.bar);
+      if (barEl) barEl.style.width = '100%';
+    }
+    if (p.text) {
+      const textEl = document.getElementById(p.text);
+      if (textEl) textEl.textContent = '✓ File ready!';
+    }
+    if (nameEl) nameEl.textContent = '✓ ' + file.name + ' (' + formatBytes(file.size) + ')';
+    // hide progress after short delay
+    setTimeout(() => {
+      if (p.wrap) {
+        const wrapEl = document.getElementById(p.wrap);
+        if (wrapEl) wrapEl.style.display = 'none';
+      }
+    }, 1500);
+  };
+
+  reader.onerror = () => {
+    if (nameEl) nameEl.textContent = '❌ Failed to read ' + file.name;
+    if (p.wrap) {
+      const wrapEl = document.getElementById(p.wrap);
+      if (wrapEl) wrapEl.style.display = 'none';
+    }
+  };
+
+  reader.readAsDataURL(file);
+}
+
+// ─── GEMINI FILES API UPLOAD ─────────────────────────────────
+async function uploadFileToGemini(base64, mimeType, displayName, onProgress) {
+  const key = document.getElementById('apiKey').value.trim();
+
+  // Convert base64 → Uint8Array
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  const blob = new Blob([bytes], { type: mimeType });
+
+  if (onProgress) onProgress(10, 'Uploading to Gemini Files API…');
+
+  // Step 1: Resumable upload initiation
+  const initRes = await fetch(
+    `https://generativelanguage.googleapis.com/upload/v1beta/files?key=${key}`,
+    {
+      method: 'POST',
+      headers: {
+        'X-Goog-Upload-Protocol': 'resumable',
+        'X-Goog-Upload-Command': 'start',
+        'X-Goog-Upload-Header-Content-Length': blob.size,
+        'X-Goog-Upload-Header-Content-Type': mimeType,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ file: { display_name: displayName } })
+    }
+  );
+  if (!initRes.ok) {
+    const e = await initRes.json().catch(() => ({}));
+    throw new Error('File upload init failed: ' + (e.error?.message || initRes.status));
+  }
+  const uploadUrl = initRes.headers.get('X-Goog-Upload-URL');
+  if (!uploadUrl) throw new Error('No upload URL returned by Files API');
+
+  if (onProgress) onProgress(30, 'Sending file data…');
+
+  // Step 2: Upload the file data
+  const uploadRes = await fetch(uploadUrl, {
+    method: 'POST',
+    headers: {
+      'Content-Length': blob.size,
+      'X-Goog-Upload-Offset': '0',
+      'X-Goog-Upload-Command': 'upload, finalize'
+    },
+    body: blob
+  });
+  if (!uploadRes.ok) {
+    const e = await uploadRes.json().catch(() => ({}));
+    throw new Error('File data upload failed: ' + (e.error?.message || uploadRes.status));
+  }
+  const fileData = await uploadRes.json();
+  const fileUri = fileData.file?.uri;
+  const fileName = fileData.file?.name;
+  if (!fileUri) throw new Error('No file URI in upload response');
+
+  if (onProgress) onProgress(60, 'File uploaded — waiting for processing…');
+
+  // Step 3: Poll until ACTIVE
+  for (let i = 0; i < 20; i++) {
+    await new Promise(r => setTimeout(r, 2000));
+    const stateRes = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/${fileName}?key=${key}`
+    );
+    if (!stateRes.ok) break;
+    const st = await stateRes.json();
+    if (st.state === 'ACTIVE') {
+      if (onProgress) onProgress(80, 'File active — generating…');
+      return fileUri;
+    }
+    if (st.state === 'FAILED') throw new Error('File processing failed on Gemini side');
+  }
+  // If we timed out polling, still try (file might be ready)
+  return fileUri;
+}
+
+// ─── GEMINI API CALL ──────────────────────────────────────────
+async function callGemini(parts, systemNote='') {
+  const key = document.getElementById('apiKey').value.trim();
+  if (!key) throw new Error('No API key');
+  const model = getSelectedModel();
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
+  const body = {
+    contents: [{ parts }],
+    generationConfig: { temperature: 0.2, maxOutputTokens: 65536 }
+  };
+  if (systemNote) body.systemInstruction = { parts: [{ text: systemNote }] };
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (!res.ok) {
+    let errMsg = 'Gemini API error ' + res.status;
+    try {
+      const err = await res.json();
+      errMsg = err.error?.message || errMsg;
+      // Friendly hint for model not found
+      if (res.status === 404 || errMsg.includes('not found') || errMsg.includes('not supported')) {
+        errMsg += ` — Model "${model}" may be unavailable. Try gemini-2.0-flash or select a different model.`;
+      }
+    } catch(e) {}
+    throw new Error(errMsg);
+  }
+  const data = await res.json();
+  const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!text) {
+    const reason = data.candidates?.[0]?.finishReason || 'unknown';
+    throw new Error('Empty response from Gemini (finishReason: ' + reason + '). Try a different model or smaller set.');
+  }
+  return text;
+}
+
+// ─── STAGE 1: GENERATE ───────────────────────────────────────
+function selectSet(el, val) {
+  document.querySelectorAll('.set-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  state.selectedSet = val;
+}
+
+function buildPrompt(totalQs, setVal) {
+  let rangeNote = '';
+  if (setVal !== 'all') {
+    const start = (parseInt(setVal)-1)*25+1;
+    const end = parseInt(setVal)*25;
+    rangeNote = `IMPORTANT: Generate ONLY questions ${start} to ${end} in this batch.\n\n`;
+  } else {
+    rangeNote = `Generate ALL ${totalQs} questions.\n\n`;
+  }
+
+  return `${rangeNote}MCQ GENERATION PROMPT FOR BILINGUAL FORMAT
+
+Primary Objective: Convert all ${totalQs} Questions in pdf/file into text format (in 4 sets of 25) that are strictly bilingual, accurately numbered, and include detailed explanations.
+
+Languages: English and Kannada
+
+Role: Convert all ${totalQs} Questions in pdf/file into text format   in a Bilingual (English and Kannada) format based on provided source material.
+
+Global Rules (Applicable to ALL Questions)
+
+1. Precise Numbering: Each question must begin exactly with Q<number>.
+2. Complete Bilingualism: The question, all internal statements, all options, and the explanation must be in both English and Kannada, separated by a /
+    Translation Rule: Translate the content accurately into Kannada. Use original translations from source material if available; otherwise, provide a pure and accurate translation..
+     * Strict Logical Translation Rule (Mandatory Override):
+     * Logical Keywords: If an option contains ANY of these keywords: ONLY, AND, OR, EITHER, NEITHER, NOR, you MUST translate the entire option into Kannada.
+     Format: (English text) / (Kannada translation) ✅ (e.g., 1. (i) and (ii) only / (i) ಮತ್ತು (ii) ಮಾತ್ರ ✅).
+    *  Proper Nouns: Translate names of people, places, vitamins, and specific titles into Kannada (e.g., Lord Mountbatten / ಲಾರ್ಡ್ ಮೌಂಟ್‌ಬ್ಯಾಟನ್).
+    * "Strictly translate all names of people and places into Kannada script for every option, regardless of whether they contain initials or abbreviations (e.g., B.K.S. Varma / ಬಿ.ಕೆ.ಎಸ್. ವರ್ಮಾ)."
+    *   "Strictly translate all options that contain full words or phrases, even if they are scientific or technical terms (e.g., Plastic waste remedy / ಪ್ಲಾಸ್ಟಿಕ್ ತ್ಯಾಜ್ಯ ಪರಿಹಾರ)."
+
+Strict Bilingual Options Rule:
+
+Format A (Standard MCQs) & Format B (Statement-Based): Every option MUST be strictly bilingual, including logical keywords (e.g., Only, And, Or).
+Structure: [English Text] / [Kannada Translation] ✅
+Format C (Match the Following), & Chronological Sequence Codes: These are the ONLY exceptions where the final selection codes (e.g., a-i, b-ii...) remain in English only to maintain technical clarity.
+"Numerical Options Rule: Do NOT provide bilingual translations for options that consist SOLELY of mathematical calculations, ratios, percentages, years, or purely numerical data. In such cases, provide the options only once in English format."
+
+3. Duplicate TIME (AM/PM) and Articles (e.g., 85(2)(a)) without translation.
+4. Technical Options Rule: If options contain FULLY as ONLY years, Numbers with symbols. for Eg., 45%, Provide them ONLY ONCE in English. Do not duplicate or translate.
+5. "Strictly use the Kannada text provided in the uploaded document as the sole source for translation. Do not perform a machine translation or attempt to correct the Kannada phrasing. Instead, extract the Kannada text corresponding to each question number and replicate it exactly—character for character—including specific terminology, punctuation, and formatting found in the PDF."
+6. Technical Terminology Hybrid Rule: When translating scientific, technical, or complex conceptual terms into Kannada, include the original English term in parentheses immediately following the Kannada word. This applies ONLY in the Kannada Explanation part.
+7. Bilingual Internal Markers: If the question uses internal markers (like 1, 2, 3 or A, B, C or i, ii,iii,iv,v,), include them in both languages.
+
+Marking the Correct Answer: Always mark the correct option with a check mark emoji (✅) at the end of the Kannada Version.
+
+8. Option Prefixes: DO NOT use prefixes like (a), (b), (c) or 1, 2, 3 before final choices in Standard MCQs (Format A). USE prefixes 1., 2., 3., 4. ONLY for Complex MCQs (Format B).
+
+9. Explanations: After all options, provide a detailed and meaningful explanation starting with Ex:
+
+10. "Please provide the answers in a COPYABLE PLAINTEXT CODE BLOCK", WITHOUT any internal citation tags like "[cite_start]", and link icon, and links AND Strictly REMOVE span tags, link icon, and links if any.
+
+11. Maintain exact spacing, numbering, and any blank lines or underscores for the questions, as shown in the original pdf/file.
+
+12. Formatting: Use a 4-space indent for options. Put a 2-line break BETWEEN individual questions. NO citation markers or span tags.
+
+13. The "No-LaTeX" Math Rule: STRICT PROHIBITION: Do not use LaTeX. Use standard keyboard symbols and Unicode characters only.
+
+14. The "Standard Unicode" Rule: Use H₂O instead of H_2O, and 10⁵ instead of 10^5.
+
+15. Numbers: Keep years and numerical digits, Roman Letters, in English format only.
+
+16. If the answer is marked by pen in the PDF, DO NOT take that as Answer. Give on your own.
+
+17. Before giving any answer or explanation, CONFIRM TWICE.
+
+18. Option Deep-Dive Rule: For every Standard MCQ (Format A), provide a brief context or definition for every incorrect option in the explanation.
+
+19. Double-Line Statement Spacing Rule (Strict): In Format B (Complex MCQs), insert exactly two empty lines between each individual statement.
+
+20. You MUST explain all the statements in statement-based Questions.
+
+21. Strict Source Fidelity (No External Notes): Do not add current affairs updates or fact-check notes inside the question or options. You may provide corrected information only in the Ex: (Explanation) section.
+
+22. WARNING: give EXACT Questions as there in the pdf, DO NOT generate on your own.
+
+Question Formats:
+
+Format A: Standard MCQs
+Q[Number]. ⦾ [Question Text in English] / ⦾ [Question Text in Kannada]
+ [Option 1 in English] / [Option 1 in Kannada]
+ [Option 2 in English] / [Option 2 in Kannada] ✅
+ [Option 3 in English] / [Option 3 in Kannada]
+ [Option 4 in English] / [Option 4 in Kannada]
+Ex: [Bilingual Detailed Explanation]
+
+Format B: Complex MCQs
+Q[Number]. ⦿ [question text] / ⦿ [question text in Kannada]
+[statements in English format] / [statements in Kannada format]
+👉 Select the correct answer / ಕೆಳಗಿನ ಆಯ್ಕೆಗಳಿಂದ ಸರಿಯಾದ ಉತ್ತರವನ್ನು ಆಯ್ಕೆ ಮಾಡಿ.
+   1. [Option 1] / [Option 1 Kannada]
+   2. [Option 2] / [Option 2 Kannada] ✅
+   3. [Option 3] / [Option 3 Kannada]
+   4. [Option 4] / [Option 4 Kannada]
+Ex: [Bilingual Explanation]
+
+Format C: Match the Following
+[Use 【List I】 and 【List II】 format as described with │ bars]
+
+Mnemonic Rule: For questions involving lists or groups, include: 💡 Mnemonic: [mnemonic with meaning] before explanation.
+
+Before Every Sentence in Explanation add ' ㅤㅤ➻ '.
+Explanation structure: [English complete explanation] | / [Kannada Complete Explanation]
+
+Final Instructions:
+* No Citations and spans.
+* Questions and Options must be EXACT SAME as source pdf.
+* DON'T miss any content from the question.
+* DON'T try to alter questions.
+* SHOULD NOT miss adding numbering or lettering to the Kannada version.
+* MUST ADD Internal markers to before Kannada Version in statement-based Questions.
+* If KEY ANSWER pdf/image uploaded, take the answers from that one only.
+* Give EXACT questions which are there in the given pdf.
+* SUPERSCRIPT and SUBSCRIPT SHOULD be given properly.
+* DO NOT ADD IMAGES IN EXPLANATION PART.
+* Strict Scrambled List Rule: Stop auto-correcting or matching the pairs within the question block.
+* STRICTLY Telling do NOT miss any rules in this given prompt.`;
+}
+
+async function generateMCQ() {
+  const key = getApiKey();
+  if (!key) return;
+  if (!state.pdfBase64) { showAlert('stage1Alert','error','Please upload the Question Paper PDF first.'); return; }
+
+  showLoading('Preparing PDF…', 'Please wait — large PDFs may take a moment');
+  clearAlert('stage1Alert');
+  document.getElementById('stage1Output').style.display = 'none';
+
+  const MAX_INLINE = 19 * 1024 * 1024; // 19 MB threshold
+  const pdfFile = state.pdfFile;
+  const useFilesAPI = pdfFile && pdfFile.size > MAX_INLINE;
+
+  try {
+    const totalQs = document.getElementById('totalQs').value;
+    const setVal = state.selectedSet;
+    let parts = [];
+
+    if (useFilesAPI) {
+      // ── Large PDF: upload via Files API ──────────────────────
+      document.getElementById('loadingMsg').textContent = 'Uploading PDF to Gemini…';
+      document.getElementById('loadingSub').textContent = 'Using Files API for large file (' + formatBytes(pdfFile.size) + ')';
+      setProgress('stage1', 5, 'Starting upload…');
+
+      const pdfUri = await uploadFileToGemini(
+        state.pdfBase64,
+        'application/pdf',
+        pdfFile.name,
+        (pct, msg) => {
+          setProgress('stage1', pct, msg);
+          document.getElementById('loadingMsg').textContent = msg;
+        }
+      );
+      parts.push({ file_data: { mime_type: 'application/pdf', file_uri: pdfUri } });
+
+      // Upload mnemonic via Files API too if large
+      if (state.mnemonicBase64 && state.mnemonicFile) {
+        setProgress('stage1', 82, 'Uploading mnemonic PDF…');
+        document.getElementById('loadingMsg').textContent = 'Uploading mnemonic PDF…';
+        const mnUri = await uploadFileToGemini(
+          state.mnemonicBase64, 'application/pdf', state.mnemonicFile.name, null
+        );
+        parts.push({ file_data: { mime_type: 'application/pdf', file_uri: mnUri } });
+        parts.push({ text: 'The second PDF contains mnemonics. Use mnemonics from it where topic matches.' });
+      } else if (state.mnemonicBase64) {
+        parts.push({ inline_data: { mime_type: 'application/pdf', data: state.mnemonicBase64 } });
+        parts.push({ text: 'The second PDF contains mnemonics. Use mnemonics from it where topic matches.' });
+      }
+    } else {
+      // ── Small PDF: inline_data ────────────────────────────────
+      setProgress('stage1', 20, 'Sending PDF inline…');
+      document.getElementById('loadingMsg').textContent = 'Sending PDF to Gemini…';
+      document.getElementById('loadingSub').textContent = formatBytes(pdfFile ? pdfFile.size : 0) + ' — sending inline';
+      parts.push({ inline_data: { mime_type: 'application/pdf', data: state.pdfBase64 } });
+
+      if (state.mnemonicBase64) {
+        parts.push({ inline_data: { mime_type: 'application/pdf', data: state.mnemonicBase64 } });
+        parts.push({ text: 'The second PDF contains mnemonics. Use mnemonics from it where topic matches.' });
+      }
+    }
+
+    parts.push({ text: buildPrompt(totalQs, setVal) });
+
+    setProgress('stage1', useFilesAPI ? 85 : 40, 'Gemini is processing your PDF…');
+    document.getElementById('loadingMsg').textContent = 'Gemini is generating MCQs…';
+    document.getElementById('loadingSub').textContent = 'This may take 1–3 minutes for large PDFs';
+
+    const result = await callGemini(parts);
+    setProgress('stage1', 98, 'Formatting results…');
+
+    state.extractedText = result;
+    document.getElementById('extractedText').value = result;
+    document.getElementById('stage1Output').style.display = 'block';
+    setProgress('stage1', 100, '✓ Done!');
+    markDone(1);
+    showAlert('stage1Alert','success','✅ MCQs extracted successfully! Review the text below, then proceed to Stage 2.');
+  } catch(e) {
+    showAlert('stage1Alert','error','❌ ' + e.message);
+    setProgress('stage1', 0, '');
+    document.getElementById('stage1Progress').style.display = 'none';
+  }
+  hideLoading();
+}
+
+function clearStage1() {
+  document.getElementById('pdfFile').value = '';
+  document.getElementById('pdfName').textContent = '';
+  document.getElementById('extractedText').value = '';
+  document.getElementById('stage1Output').style.display = 'none';
+  document.getElementById('pdfReadProgress').style.display = 'none';
+  const infoEl = document.getElementById('pdfFileInfo');
+  if (infoEl) { infoEl.style.display = 'none'; infoEl.textContent = ''; }
+  state.pdfBase64 = null;
+  state.pdfFile = null;
+  state.extractedText = '';
+  clearAlert('stage1Alert');
+}
+
+// ─── STAGE 2: ANSWER KEY ──────────────────────────────────────
+// AK file state
+let akFiles = { pdf: null, images: [] }; // {base64, mime}
+
+function switchAKTab(tab) {
+  ['upload','manual','text'].forEach(t => {
+    const mc = document.getElementById('mc_'+t);
+    const panel = document.getElementById(t==='upload'?'akUpload':t==='manual'?'akManual':'akText');
+    if(mc) mc.classList.toggle('active', t===tab);
+    if(panel) panel.style.display = t===tab?'block':'none';
+  });
+}
+
+function handleAKFile(input, type) {
+  if (type === 'pdf') {
+    const file = input.files[0];
+    if (!file) return;
+    document.getElementById('akPdfLabel').textContent = '✓ ' + file.name;
+    akFiles.images = []; // clear images if PDF selected
+    document.getElementById('akImgPreviews').innerHTML = '';
+    const reader = new FileReader();
+    reader.onload = e => {
+      akFiles.pdf = { base64: e.target.result.split(',')[1], mime: 'application/pdf', name: file.name };
+      akFiles.images = [];
+      showAKFileStatus('PDF loaded: ' + file.name);
+    };
+    reader.readAsDataURL(file);
+  } else {
+    // multiple images
+    const files = Array.from(input.files);
+    if (!files.length) return;
+    akFiles.pdf = null;
+    akFiles.images = [];
+    document.getElementById('akPdfLabel').textContent = '';
+    const previews = document.getElementById('akImgPreviews');
+    previews.innerHTML = '';
+    let loaded = 0;
+    files.forEach((file, idx) => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const b64 = e.target.result.split(',')[1];
+        const mime = file.type || 'image/jpeg';
+        akFiles.images.push({ base64: b64, mime, name: file.name, idx });
+        // thumbnail
+        const img = document.createElement('img');
+        img.src = e.target.result;
+        img.style.cssText = 'width:60px;height:60px;object-fit:cover;border-radius:6px;border:1px solid var(--border2);';
+        previews.appendChild(img);
+        loaded++;
+        if (loaded === files.length) {
+          akFiles.images.sort((a,b)=>a.idx-b.idx);
+          showAKFileStatus(files.length + ' image(s) loaded');
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+}
+
+function dropAKFile(e, type) {
+  e.preventDefault();
+  if (type === 'pdf') {
+    dragLeave('akPdfZone2');
+    const dt = new DataTransfer();
+    dt.items.add(e.dataTransfer.files[0]);
+    const inp = document.getElementById('akPdfInput');
+    inp.files = dt.files;
+    handleAKFile(inp, 'pdf');
+  } else {
+    dragLeave('akImgZone');
+    const dt2 = new DataTransfer();
+    Array.from(e.dataTransfer.files).forEach(f => dt2.items.add(f));
+    const inp2 = document.getElementById('akImgInput');
+    inp2.files = dt2.files;
+    handleAKFile(inp2, 'img');
+  }
+}
+
+function showAKFileStatus(msg) {
+  const el = document.getElementById('akFileStatus');
+  el.textContent = '✅ ' + msg;
+  el.style.display = 'block';
+}
+
+async function extractAnswerKeyNew() {
+  const key = document.getElementById('apiKey').value.trim();
+  if (!key) { showAlert('stage2Alert','error','Enter Gemini API key.'); return; }
+
+  const hasPdf = akFiles.pdf !== null;
+  const hasImgs = akFiles.images.length > 0;
+  if (!hasPdf && !hasImgs) { showAlert('stage2Alert','error','Please upload a PDF or image(s) first.'); return; }
+
+  showLoading('Extracting answers from answer key…', 'Gemini is reading your answer key file');
+
+  try {
+    const parts = [];
+
+    if (hasPdf) {
+      parts.push({ inline_data: { mime_type: 'application/pdf', data: akFiles.pdf.base64 } });
+    } else {
+      akFiles.images.forEach(img => {
+        parts.push({ inline_data: { mime_type: img.mime, data: img.base64 } });
+      });
+    }
+
+    parts.push({ text: 'This is an answer key for an MCQ exam. Extract ALL question numbers and their correct answers (A/B/C/D). Return ONLY a JSON object with question number as string key and answer letter as value. Example: {"1":"A","2":"C","3":"B",...}. No extra text, no markdown, no backticks.' });
+
+    const result = await callGemini(parts);
+    const clean = result.replace(/```json|```/g,'').trim();
+    const start = clean.indexOf('{'); const end = clean.lastIndexOf('}');
+    const parsed = JSON.parse(clean.substring(start, end+1));
+
+    state.answersMap = parsed;
+    const total = Object.keys(parsed).length;
+
+    // Build editable grid
+    const grid = document.getElementById('answerGridUpload');
+    grid.innerHTML = Object.entries(parsed).sort((a,b)=>parseInt(a[0])-parseInt(b[0])).map(([q,a]) =>
+      `<div class="answer-cell">
+        <div class="qnum">Q${q}</div>
+        <select id="aku_${q}" onchange="state.answersMap['${q}']=this.value">
+          <option ${a===''?'selected':''}>-</option>
+          ${['A','B','C','D'].map(o=>`<option ${a===o?'selected':''}>${o}</option>`).join('')}
+        </select>
+      </div>`
+    ).join('');
+    document.getElementById('akExtractedPreview').style.display = 'block';
+    showAlert('stage2Alert','success',`✅ Extracted ${total} answers! Review the grid below and correct any errors.`);
+  } catch(e) {
+    showAlert('stage2Alert','error','Extraction error: '+e.message);
+  }
+  hideLoading();
+}
+
+async function parseTextAK() {
+  const akText = document.getElementById('akTextInput').value.trim();
+  if (!akText) { showAlert('stage2Alert','warn','Please paste the answer key text first.'); return; }
+  showLoading('Parsing answer key text…','');
+  try {
+    const parts = [{ text: `Parse this answer key text and return ONLY a JSON object like {"1":"A","2":"C","3":"B",...}. No markdown, no backticks. Answer key text: ${akText}` }];
+    const r = await callGemini(parts);
+    const clean = r.replace(/```json|```/g,'').trim();
+    const start = clean.indexOf('{'); const end = clean.lastIndexOf('}');
+    const parsed = JSON.parse(clean.substring(start, end+1));
+    state.answersMap = parsed;
+
+    const grid = document.getElementById('answerGridText');
+    grid.innerHTML = Object.entries(parsed).sort((a,b)=>parseInt(a[0])-parseInt(b[0])).map(([q,a]) =>
+      `<div class="answer-cell">
+        <div class="qnum">Q${q}</div>
+        <select id="akt_${q}" onchange="state.answersMap['${q}']=this.value">
+          <option ${!a?'selected':''}>-</option>
+          ${['A','B','C','D'].map(o=>`<option ${a===o?'selected':''}>${o}</option>`).join('')}
+        </select>
+      </div>`
+    ).join('');
+    document.getElementById('akTextParsed').style.display = 'block';
+    showAlert('stage2Alert','success', Object.keys(parsed).length + ' answers parsed!');
+  } catch(e) {
+    showAlert('stage2Alert','error','Parse error: '+e.message);
+  }
+  hideLoading();
+}
+
+function fillAllAnswers() {
+  document.querySelectorAll('#answerGrid select').forEach(s => s.value = 'A');
+}
+
+function buildAnswerGrid() {
+  const total = parseInt(document.getElementById('akTotal').value) || 100;
+  const grid = document.getElementById('answerGrid');
+  let html = '';
+  for (let i = 1; i <= total; i++) {
+    html += `<div class="answer-cell">
+      <div class="qnum">Q${i}</div>
+      <select id="ak_${i}">
+        <option value="">-</option>
+        <option>A</option><option>B</option><option>C</option><option>D</option>
+      </select>
+    </div>`;
+  }
+  grid.innerHTML = html;
+}
+
+async function extractAnswerKey() {
+  if (!state.akPdfBase64) { showAlert('stage2Alert','error','Please upload the answer key file.'); return; }
+  showLoading('Extracting answer key…', 'Gemini is reading the answer key PDF');
+  try {
+    const parts = [
+      { inline_data: { mime_type: 'application/pdf', data: state.akPdfBase64 } },
+      { text: 'Extract all answers from this answer key. Return ONLY a JSON object like: {"1":"A","2":"C","3":"B",...} with question number as key and answer option (A/B/C/D) as value. Nothing else.' }
+    ];
+    const result = await callGemini(parts);
+    const clean = result.replace(/```json|```/g,'').trim();
+    const parsed = JSON.parse(clean);
+    state.answersMap = parsed;
+    // fill manual grid
+    buildAnswerGrid();
+    Object.entries(parsed).forEach(([q,a]) => {
+      const sel = document.getElementById('ak_'+q);
+      if (sel) sel.value = a;
+    });
+    showAlert('stage2Alert','success',`✅ Extracted ${Object.keys(parsed).length} answers from PDF.`);
+    switchAKTab('manual');
+  } catch(e) {
+    showAlert('stage2Alert','error','Error extracting: '+e.message);
+  }
+  hideLoading();
+}
+
+function collectManualAnswers() {
+  const answers = {};
+  document.querySelectorAll('#answerGrid select').forEach(sel => {
+    const qnum = sel.id.replace('ak_','');
+    if (sel.value) answers[qnum] = sel.value;
+  });
+  return answers;
+}
+
+async function verifyAnswers() {
+  const key = getApiKey();
+  if (!key) return;
+  const text = state.extractedText || document.getElementById('extractedText').value;
+  if (!text) { showAlert('stage2Alert','error','No extracted text found. Complete Stage 1 first.'); return; }
+
+  // Use whichever answers were collected (from upload extraction, manual, or text parse)
+  let answers = Object.keys(state.answersMap).length > 0 ? state.answersMap : collectManualAnswers();
+  if (Object.keys(answers).length === 0) {
+    showAlert('stage2Alert','warn','No answers found. Please upload/enter answer key first.'); return;
+  }
+
+  const revised = document.getElementById('revisedAK').value.trim();
+  state.answersMap = answers;
+
+  showLoading('Cross-checking answers…','Comparing extracted answers with official key');
+  try {
+    const prompt = `You are a teacher checking an answer key.
+Here is the extracted bilingual MCQ text:
+${text.substring(0,8000)}
+
+Here is the official answer key (Q:Answer): ${JSON.stringify(answers)}
+${revised ? 'Revised answer key: ' + revised : ''}
+
+Task:
+1. For each question, check if the ✅ marked answer in the text matches the official answer key.
+2. List any MISMATCHES in this format: Q[num]: Extracted=X, Official=Y
+3. If revised key differs, note that too.
+4. Return a clear report with: Total checked, Matches, Mismatches, and list of corrections needed.
+5. For corrections needed, suggest the corrected answer based on your knowledge.
+
+Be concise and clear.`;
+
+    const r = await callGemini([{text: prompt}]);
+    document.getElementById('verifyReport').textContent = r;
+    document.getElementById('stage2Output').style.display = 'block';
+    state.verifyReport = r;
+    markDone(2);
+    showAlert('stage2Alert','success','✅ Verification complete! Review the report below.');
+  } catch(e) {
+    showAlert('stage2Alert','error','Error: '+e.message);
+  }
+  hideLoading();
+}
+
+function skipAK() {
+  showAlert('stage2Alert','info','Skipped answer verification. Using extracted answers as-is.');
+  markDone(2);
+  gotoStage(3);
+}
+
+// ─── STAGE 3: JSON CONVERSION ─────────────────────────────────
+async function convertToJSON() {
+  const key = getApiKey();
+  if (!key) { showAlert('stage3Alert','error','Enter Gemini API key.'); return; }
+  const text = state.extractedText || document.getElementById('extractedText').value;
+  if (!text) { showAlert('stage3Alert','error','No extracted text. Complete Stage 1 first.'); return; }
+
+  const examName = document.getElementById('examName').value || 'Unknown Exam';
+  const examYear = document.getElementById('examYear').value || '2024';
+
+  showLoading('Converting to JSON...','Gemini is structuring questions into your exact quiz format');
+
+  const jsonPrompt = `You are converting bilingual MCQ text into a JSON array matching a specific quiz file.
+
+EXACT OUTPUT FORMAT per question:
+{
+  "text": "<HTML string>",
+  "options": ["option1","option2","option3","option4"],
+  "correctIndex": <0,1,2 or 3>,
+  "explanation": "<bilingual explanation>",
+  "subject": "",
+  "reference": ""
+}
+
+FORMAT A - Standard MCQ (symbol: Q[N]. CIRCLE_SMALL):
+text = "<b>Q[N].</b> [symbol] [English question] / [symbol] [Kannada question]"
+
+FORMAT B - Complex/Statement/Assertion-Reason (symbol: CIRCLE_FILLED):
+text = "\n            <div class=\"context-box\">\n                Q[N]. [symbol] [English context + statements with <br><br> between them] / [symbol] [Kannada context + statements]\n            </div>\n            <b>Q[N].</b> [English call to action] / [Kannada call to action]"
+
+FORMAT C - Match the Following (symbol: DIAMOND):
+text = "<div class=\"context-box\">Q[N]. [symbol] [English question] / [Kannada question]<br><br><table class=\"match-table\"><thead><tr><th><span class=\"list-title\">[List I]</span><span class=\"list-subtitle\">[EN sub] / [KN sub]</span></th><th><span class=\"list-title\">[List II]</span><span class=\"list-subtitle\">[EN sub] / [KN sub]</span></th></tr></thead><tbody><tr><td>A. [item EN] / A. [item KN]</td><td>i. [item EN] / i. [item KN]</td></tr>...(all rows)...</tbody></table></div><b>Q[N].</b> Select the correct answer using the code given below / [Kannada translation]"
+
+IMPORTANT: Use the ACTUAL Unicode symbols from the source text:
+- Format A uses: ⦾ (U+29BE)
+- Format B uses: ⦿ (U+29BF)
+- Format C uses: 💠 emoji, and » for Kannada question prefix
+- Match table list titles use: 【List I】 and 【List II】 with full-width brackets
+
+OPTIONS:
+- Format A & B: "English text / Kannada text" per option. Remove checkmark. Remove 1./2./3./4. prefix for B.
+- Format C: code combinations only like "a-iii, b-iv, c-i, d-ii" (no Kannada)
+- correctIndex = 0-based index of checkmarked option
+
+EXPLANATION:
+"[INVISIBLE][INVISIBLE][ARROW] English text [INVISIBLE][INVISIBLE][ARROW] more English... | / [INVISIBLE][INVISIBLE][ARROW] Kannada text..."
+Keep: the invisible filler + arrow prefix (ㅤㅤ➻) before each sentence, the | / separator between EN and KN.
+
+RULES:
+- Return ONLY a JSON array, no markdown, no backticks
+- Escape all double quotes inside strings as \"
+- subject and reference are always ""
+
+MCQ TEXT TO CONVERT:
+${text}`;
+
+  try {
+    const r = await callGemini([{text: jsonPrompt}]);
+    const clean = r.replace(/```json|```/g,'').trim();
+    const arrStart = clean.indexOf('[');
+    const arrEnd = clean.lastIndexOf(']');
+    const jsonStr = (arrStart !== -1 && arrEnd !== -1) ? clean.substring(arrStart, arrEnd+1) : clean;
+    const parsed = JSON.parse(jsonStr);
+    parsed.forEach(q => { q._exam = examName; q._year = examYear; });
+    state.questionsJSON = parsed;
+    document.getElementById('jsonOutput').value = JSON.stringify(parsed, null, 2);
+    document.getElementById('statTotal').textContent = parsed.length;
+    document.getElementById('statTagged').textContent = parsed.filter(q=>q.subject).length;
+    document.getElementById('statErrors').textContent = parsed.filter(q=>q.correctIndex===undefined||q.correctIndex===null).length;
+    document.getElementById('stage3Output').style.display = 'block';
+    markDone(3);
+    showAlert('stage3Alert','success',`Converted ${parsed.length} questions to your exact quiz JSON format!`);
+  } catch(e) {
+    showAlert('stage3Alert','error','JSON parse error: '+e.message+'. Try editing output manually.');
+    document.getElementById('stage3Output').style.display = 'block';
+  }
+  hideLoading();
+}
+
+
+// ─── STAGE 4: SUBJECT TAGS ────────────────────────────────────
+function renderSubjectChips() {
+  const container = document.getElementById('subjectChips');
+  container.innerHTML = SUBJECTS.map(s =>
+    `<span class="tag-chip selected" onclick="toggleSubject(this,'${s}')">${s}</span>`
+  ).join('');
+}
+
+function toggleSubject(el, subject) {
+  el.classList.toggle('selected');
+}
+
+function getActiveSubjects() {
+  return [...document.querySelectorAll('#subjectChips .tag-chip.selected')].map(c=>c.textContent);
+}
+
+async function autoTagAll() {
+  const key = getApiKey();
+  if (!key) return;
+  if (!state.questionsJSON.length) {
+    const jsonText = document.getElementById('jsonOutput').value;
+    if (!jsonText) { showAlert('stage4Alert','error','No JSON found. Complete Stage 3 first.'); return; }
+    try { state.questionsJSON = JSON.parse(jsonText); } catch(e) { showAlert('stage4Alert','error','Invalid JSON.'); return; }
+  }
+
+  showLoading('Auto-tagging subjects…','Gemini is classifying each question');
+  const activeSubjects = getActiveSubjects();
+  
+  try {
+    const qList = state.questionsJSON.map(q=>`${q.id}: ${q.question_en}`).join('\n');
+    const tagPrompt = `You are a subject matter expert for Karnataka competitive exams (KEA, KPSC, UPSC).
+
+Tag each question with the most appropriate subject from this list:
+${activeSubjects.join(', ')}
+
+4-Tier CA Rule:
+- Pure subject question → assign exact subject (e.g., "Indian Polity")
+- Current affairs about a subject → use "CA-[Subject]" if available, else "Current Affairs"
+- Mixed/general current affairs → "Current Affairs"
+- GK that doesn't fit → "General Knowledge" (never assign manually, only as fallback)
+
+Questions:
+${qList}
+
+Return ONLY a JSON object like: {"1":"Indian Polity","2":"Karnataka History",...}
+Question number as key, subject name as value. No explanations. No markdown.`;
+
+    const r = await callGemini([{text: tagPrompt}]);
+    const clean = r.replace(/```json|```/g,'').trim();
+    const tagsMap = JSON.parse(clean);
+
+    state.questionsJSON.forEach(q => {
+      if (tagsMap[q.id]) q.subject = tagsMap[q.id];
+    });
+
+    // count subjects
+    const counts = {};
+    state.questionsJSON.forEach(q => { counts[q.subject] = (counts[q.subject]||0)+1; });
+    const summary = Object.entries(counts).sort((a,b)=>b[1]-a[1])
+      .map(([s,c])=>`${s}: ${c} questions`).join('\n');
+
+    document.getElementById('tagSummary').textContent = summary;
+    document.getElementById('stage4AutoOutput').style.display = 'block';
+    document.getElementById('jsonOutput').value = JSON.stringify(state.questionsJSON, null, 2);
+    document.getElementById('statTagged').textContent = state.questionsJSON.filter(q=>q.subject).length;
+    markDone(4);
+    showAlert('stage4Alert','success','✅ All questions tagged! Summary shown below.');
+  } catch(e) {
+    showAlert('stage4Alert','error','Tagging error: '+e.message);
+  }
+  hideLoading();
+}
+
+function manualTagMode() {
+  if (!state.questionsJSON.length) {
+    const jsonText = document.getElementById('jsonOutput').value;
+    if (!jsonText) { showAlert('stage4Alert','error','No JSON found. Complete Stage 3 first.'); return; }
+    try { state.questionsJSON = JSON.parse(jsonText); } catch(e) { showAlert('stage4Alert','error','Invalid JSON.'); return; }
+  }
+  const list = document.getElementById('qTagList');
+  list.innerHTML = state.questionsJSON.map(q => `
+    <div class="q-tag-row">
+      <span class="qid">Q${q.id}</span>
+      <span class="qtext">${(q.question_en||'').substring(0,80)}…</span>
+      <select id="tag_${q.id}" style="background:var(--navy3);border:1px solid var(--border2);border-radius:6px;padding:5px 8px;color:var(--white);font-size:0.78px;min-width:160px;outline:none;">
+        <option value="">-- Select Subject --</option>
+        ${SUBJECTS.map(s=>`<option value="${s}" ${q.subject===s?'selected':''}>${s}</option>`).join('')}
+      </select>
+    </div>
+  `).join('');
+  document.getElementById('stage4Manual').style.display = 'block';
+}
+
+function applyManualTags() {
+  state.questionsJSON.forEach(q => {
+    const sel = document.getElementById('tag_'+q.id);
+    if (sel && sel.value) q.subject = sel.value;
+  });
+  document.getElementById('jsonOutput').value = JSON.stringify(state.questionsJSON, null, 2);
+  document.getElementById('statTagged').textContent = state.questionsJSON.filter(q=>q.subject).length;
+  markDone(4);
+  showAlert('stage4Alert','success','✅ Tags applied to JSON!');
+}
+
+// ─── STAGE 5: EXPORT ──────────────────────────────────────────
+function getCleanJSON() {
+  let qs = state.questionsJSON;
+  if (!qs.length) {
+    const t = document.getElementById('jsonOutput').value;
+    if (t) { try { qs = JSON.parse(t); state.questionsJSON = qs; } catch(e){} }
+  }
+  return qs.map(q => { const c={...q}; delete c._exam; delete c._year; return c; });
+}
+
+function renderFinalExport() {
+  const qs = getCleanJSON();
+  const examName = document.getElementById('examName').value || 'Unknown Exam';
+  const examYear = document.getElementById('examYear').value || '2024';
+  document.getElementById('finalJson').value = JSON.stringify(qs, null, 2);
+  document.getElementById('finalTotal').textContent = qs.length;
+  document.getElementById('finalTagged').textContent = qs.filter(q=>q.subject).length;
+  document.getElementById('finalExam').textContent = examName.split(' ').slice(0,2).join(' ');
+  document.getElementById('finalYear').textContent = examYear;
+}
+
+function copyFinalJSON() {
+  navigator.clipboard.writeText(document.getElementById('finalJson').value).then(()=>{
+    const btn = document.getElementById('copyFinalBtn');
+    btn.textContent = 'Copied!';
+    btn.classList.add('copy-flash');
+    setTimeout(()=>{ btn.textContent='Copy Questions Array'; btn.classList.remove('copy-flash'); },2000);
+  });
+}
+
+function copyAsQuizData() {
+  const qs = getCleanJSON();
+  const examName = document.getElementById('examName').value || 'Unknown Exam';
+  const examYear = document.getElementById('examYear').value || '2024';
+  const obj = { title: examName, year: examYear, questions: qs };
+  const text = 'const quizData = ' + JSON.stringify(obj, null, 2) + ';';
+  navigator.clipboard.writeText(text).then(()=>{
+    const btn = document.getElementById('copyQuizDataBtn');
+    if(btn){ btn.textContent='Copied!'; setTimeout(()=>btn.textContent='Copy as quizData',2000); }
+  });
+}
+
+function downloadJSON() {
+  const qs = getCleanJSON();
+  const exam = document.getElementById('examName').value.replace(/\s+/g,'_') || 'questions';
+  download(JSON.stringify(qs, null, 2), `${exam}_questions.json`, 'application/json');
+}
+
+function downloadJS() {
+  const qs = getCleanJSON();
+  const exam = document.getElementById('examName').value.replace(/\s+/g,'_') || 'questions';
+  const examName = document.getElementById('examName').value || 'Unknown Exam';
+  const examYear = document.getElementById('examYear').value || '2024';
+  const content = `const quizData = {\n  "title": "${examName}",\n  "year": "${examYear}",\n  "questions": ${JSON.stringify(qs, null, 2)}\n};\n`;
+  download(content, `${exam}_quizData.js`, 'text/javascript');
+}
+
+function download(content, filename, mime) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], {type: mime}));
+  a.download = filename;
+  a.click();
+}
+
+// ─── UTILITIES ────────────────────────────────────────────────
+function copyText(id) {
+  const el = document.getElementById(id);
+  navigator.clipboard.writeText(el.value||el.textContent).then(()=>{
+    const orig = el.style.borderColor;
+    el.style.borderColor = 'var(--green)';
+    setTimeout(()=>el.style.borderColor=orig, 1200);
+  });
+}
+
+function showAlert(containerId, type, msg) {
+  const icons = { info:'ℹ️', warn:'⚠️', success:'✅', error:'❌' };
+  document.getElementById(containerId).innerHTML =
+    `<div class="alert alert-${type}">${icons[type]||''} ${msg}</div>`;
+}
+function clearAlert(id) { document.getElementById(id).innerHTML = ''; }
+
+function showLoading(msg, sub) {
+  document.getElementById('loadingMsg').textContent = msg;
+  document.getElementById('loadingSub').textContent = sub;
+  document.getElementById('loadingOverlay').classList.add('show');
+}
+function hideLoading() { document.getElementById('loadingOverlay').classList.remove('show'); }
+
+function setProgress(stage, pct, text) {
+  const prog = document.getElementById('stage'+stage+'Progress');
+  if (prog) {
+    prog.style.display = pct > 0 ? 'block' : 'none';
+    const fill = document.getElementById('stage'+stage+'Fill');
+    const txt = document.getElementById('stage'+stage+'ProgText');
+    if (fill) fill.style.width = pct+'%';
+    if (txt) txt.textContent = text;
+  }
+}
+
+// ─── INIT ─────────────────────────────────────────────────────
+buildAnswerGrid();
+renderSubjectChips();
+</script>
+</body>
+</html>
